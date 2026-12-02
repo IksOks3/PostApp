@@ -9,7 +9,12 @@ import javax.inject.Singleton
 class RetrofitPostRepository @Inject constructor(
     private val postApi: PostApi
 ) : PostRepository {
+
     override suspend fun getPosts(): List<Post> {
         return postApi.getPosts()
+    }
+
+    override suspend fun getPostById(id: String): Post {
+        return postApi.getPostById(id)
     }
 }

@@ -12,12 +12,17 @@ interface PostApi {
     @GET("posts")
     suspend fun getPosts() : List<Post>
 
-    @POST("users")
+    @GET("posts/{id}")
+    suspend fun getPostById(
+        @Path("id") id: String
+    ): Post
+
+    @POST("posts")
     suspend fun createPost(
     )
 
-    @DELETE("users/{id}")
-    suspend fun deleteUser(
+    @DELETE("posts/{id}")
+    suspend fun deletePost(
         @Path ("id") id : String
     )
 }
