@@ -29,6 +29,8 @@ fun PostScreen(
     onAddPost: () -> Unit
 ) {
     val state = viewModel.posts.collectAsState().value
+    val isDeleting = viewModel.isDeleting.collectAsState().value
+    val deleteError = viewModel.deleteError.collectAsState().value
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -49,6 +51,14 @@ fun PostScreen(
             ) {
                 Text("Dodaj novi post")
             }
+        }
+
+        if (deleteError.isNotEmpty()) {
+            Text(
+                text = deleteError,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
         }
 
         when (state) {
@@ -76,6 +86,12 @@ fun PostScreen(
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(text = post.body)
+                            }
+                            Button(
+                                onClick = { viewModel.deletePost(post) },
+                                enabled = !isDeleting
+                            ) {
+                                Text("Obriši")
                             }
                         }
                     }

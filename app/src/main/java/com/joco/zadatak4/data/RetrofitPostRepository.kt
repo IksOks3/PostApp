@@ -4,6 +4,7 @@ import com.joco.zadatak4.domain.Post
 import com.joco.zadatak4.domain.PostRepository
 import javax.inject.Inject
 import javax.inject.Singleton
+import retrofit2.HttpException
 
 @Singleton
 class RetrofitPostRepository @Inject constructor(
@@ -30,5 +31,12 @@ class RetrofitPostRepository @Inject constructor(
         )
 
         return postApi.createPost(request)
+    }
+    override suspend fun deletePost(id: String) {
+        val response = postApi.deletePost(id)
+
+        if (!response.isSuccessful) {
+            throw HttpException(response)
+        }
     }
 }

@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.joco.zadatak4.domain.usecase.CreatePostUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.joco.zadatak4.domain.usecase.DeletePostUseCase
 
 enum class CreatePostStatus {
     IDLE,
@@ -26,6 +27,7 @@ enum class CreatePostStatus {
 class PostsViewModel @Inject constructor(
     private val getPostsUseCase: GetPostsUseCase,
     private val createPostUseCase: CreatePostUseCase,
+    private val deletePostUseCase: DeletePostUseCase,
 ) : ViewModel(){
     private val _posts = MutableStateFlow<State<List<Post>>>(State.Loading())
     val posts = _posts.asStateFlow()
@@ -66,6 +68,39 @@ class PostsViewModel @Inject constructor(
 
     fun resetCreatePostStatus() {
         _createPostStatus.value = CreatePostStatus.IDLE
+    }
+
+    private val _isDeleting = MutableStateFlow(false)
+    val isDeleting = _isDeleting.asStateFlow()
+
+    private val _deleteError = MutableStateFlow("")
+    val deleteError = _deleteError.asStateFlow()
+
+    fun deletePost(post: Post) {
+        if (_isDeleting.value) return
+
+        _isDeleting.value = true
+        _deleteError.value = ""
+
+        viewModelScope.launch {
+            try {
+                deletePostUseCase.deletePost(post.id)
+
+                val currentState = _posts.value
+
+                if (currentState is State.Success) {
+                    val updatedPosts = currentState.data.toMutableList()
+                    updatedPosts.remove(post)
+                    _posts.value = State.Success(updatedPosts.toList())
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _deleteError.value = "Brisanje posta nije uspjelo."
+            } finally {
+                _isDeleting.value = false
+            }
+        }
     }
 
     init {
