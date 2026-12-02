@@ -4,4 +4,5 @@ interface  PostRepository {
 
     suspend fun getPosts(): List<Post>
     suspend fun getPostById(id: String): Post
+    suspend fun createPost(title: String, body: String, userId: Int): Post
 }

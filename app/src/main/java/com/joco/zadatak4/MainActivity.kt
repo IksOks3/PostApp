@@ -20,6 +20,10 @@ import com.joco.zadatak4.presentation.ui.PostScreen
 import com.joco.zadatak4.presentation.viewmodel.PostDetailsViewModel
 import com.joco.zadatak4.presentation.viewmodel.PostsViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import com.joco.zadatak4.presentation.ui.CreatePostScreen
+import com.joco.zadatak4.presentation.viewmodel.CreatePostStatus
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -33,9 +37,25 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             var selectedPostId by rememberSaveable { mutableStateOf("") }
+            var showCreatePost by rememberSaveable { mutableStateOf(false) }
 
-            BackHandler(enabled = selectedPostId.isNotEmpty()) {
-                selectedPostId = ""
+            val createPostStatus = postsViewModel.createPostStatus.collectAsState().value
+
+            LaunchedEffect(createPostStatus) {
+                if (createPostStatus == CreatePostStatus.SUCCESS) {
+                    showCreatePost = false
+                    postsViewModel.resetCreatePostStatus()
+                }
+            }
+
+            BackHandler(enabled = showCreatePost || selectedPostId.isNotEmpty()) {
+                if (showCreatePost) {
+                    if (createPostStatus != CreatePostStatus.SAVING) {
+                        showCreatePost = false
+                    }
+                } else {
+                    selectedPostId = ""
+                }
             }
 
             Scaffold { innerPadding ->
@@ -44,19 +64,36 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    if (selectedPostId.isEmpty()) {
-                        PostScreen(
-                            viewModel = postsViewModel,
-                            onPostClick = { postId ->
-                                selectedPostId = postId
-                            }
-                        )
-                    } else {
-                        PostDetailsScreen(
-                            postId = selectedPostId,
-                            viewModel = postDetailsViewModel,
-                            onBack = { selectedPostId = "" }
-                        )
+                    when {
+                        showCreatePost -> {
+                            CreatePostScreen(
+                                onCreatePost = { title, body ->
+                                    postsViewModel.createPost(title, body)
+                                },
+                                onBack = { showCreatePost = false },
+                                isSaving = createPostStatus == CreatePostStatus.SAVING,
+                                showError = createPostStatus == CreatePostStatus.ERROR
+                            )
+                        }
+
+                        selectedPostId.isNotEmpty() -> {
+                            PostDetailsScreen(
+                                postId = selectedPostId,
+                                viewModel = postDetailsViewModel,
+                                onBack = { selectedPostId = "" }
+                            )
+                        }
+
+                        else -> {
+                            PostScreen(
+                                viewModel = postsViewModel,
+                                onPostClick = { postId -> selectedPostId = postId },
+                                onAddPost = {
+                                    postsViewModel.resetCreatePostStatus()
+                                    showCreatePost = true
+                                }
+                            )
+                        }
                     }
                 }
             }

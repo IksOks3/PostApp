@@ -17,4 +17,18 @@ class RetrofitPostRepository @Inject constructor(
     override suspend fun getPostById(id: String): Post {
         return postApi.getPostById(id)
     }
+
+    override suspend fun createPost(
+        title: String,
+        body: String,
+        userId: Int
+    ): Post {
+        val request = CreatePostRequest(
+            title = title,
+            body = body,
+            userId = userId
+        )
+
+        return postApi.createPost(request)
+    }
 }

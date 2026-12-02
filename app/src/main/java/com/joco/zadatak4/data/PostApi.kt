@@ -19,7 +19,8 @@ interface PostApi {
 
     @POST("posts")
     suspend fun createPost(
-    )
+        @Body request: CreatePostRequest
+    ): Post
 
     @DELETE("posts/{id}")
     suspend fun deletePost(
