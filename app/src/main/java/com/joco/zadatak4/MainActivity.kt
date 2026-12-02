@@ -24,6 +24,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import com.joco.zadatak4.presentation.ui.CreatePostScreen
 import com.joco.zadatak4.presentation.viewmodel.CreatePostStatus
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -38,6 +44,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var selectedPostId by rememberSaveable { mutableStateOf("") }
             var showCreatePost by rememberSaveable { mutableStateOf(false) }
+            var selectedTab by rememberSaveable { mutableStateOf("Posts") }
 
             val createPostStatus = postsViewModel.createPostStatus.collectAsState().value
 
@@ -58,7 +65,27 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            Scaffold { innerPadding ->
+            Scaffold(
+                bottomBar = {
+                    if (!showCreatePost && selectedPostId.isEmpty()) {
+                        NavigationBar {
+                            NavigationBarItem(
+                                selected = selectedTab == "Home",
+                                onClick = { selectedTab = "Home" },
+                                icon = { Text("⌂") },
+                                label = { Text("Home") }
+                            )
+
+                            NavigationBarItem(
+                                selected = selectedTab == "Posts",
+                                onClick = { selectedTab = "Posts" },
+                                icon = { Text("☰") },
+                                label = { Text("Posts") }
+                            )
+                        }
+                    }
+                }
+            ) { innerPadding ->
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -82,6 +109,14 @@ class MainActivity : ComponentActivity() {
                                 viewModel = postDetailsViewModel,
                                 onBack = { selectedPostId = "" }
                             )
+                        }
+
+                        selectedTab == "Home" -> {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Button(onClick = { selectedTab = "Posts" }) {
+                                    Text("Otvori postove")
+                                }
+                            }
                         }
 
                         else -> {
