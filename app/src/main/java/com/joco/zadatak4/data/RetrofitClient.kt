@@ -1,6 +1,7 @@
 package com.joco.zadatak4.data
 
-import com.joco.zadatak4.domain.PostRepository
+import com.joco.zadatak4.data.repository.RetrofitPostRepository
+import com.joco.zadatak4.data.repository.PostRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

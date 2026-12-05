@@ -1,7 +1,8 @@
-package com.joco.zadatak4.data
+package com.joco.zadatak4.data.repository
 
+import com.joco.zadatak4.data.CreatePostRequest
+import com.joco.zadatak4.data.PostApi
 import com.joco.zadatak4.domain.Post
-import com.joco.zadatak4.domain.PostRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import retrofit2.HttpException

@@ -1,4 +1,6 @@
-package com.joco.zadatak4.domain
+package com.joco.zadatak4.data.repository
+
+import com.joco.zadatak4.domain.Post
 
 interface  PostRepository {
 
