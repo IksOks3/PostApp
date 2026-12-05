@@ -7,6 +7,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.Response
+import retrofit2.http.PUT
 
 interface PostApi {
 
@@ -25,4 +26,10 @@ interface PostApi {
 
     @DELETE("posts/{id}")
     suspend fun deletePost(@Path("id") id: String): Response<Void>
+
+    @PUT("posts/{id}")
+    suspend fun editPost(
+        @Path("id") id: String,
+        @Body body: Post
+    ): Post
 }

@@ -15,8 +15,16 @@ import com.joco.zadatak4.domain.usecase.CreatePostUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.joco.zadatak4.domain.usecase.DeletePostUseCase
+import com.joco.zadatak4.domain.usecase.EditPostUseCase
+import kotlinx.coroutines.flow.update
 
 enum class CreatePostStatus {
+    IDLE,
+    SAVING,
+    SUCCESS,
+    ERROR
+}
+enum class EditPostStatus {
     IDLE,
     SAVING,
     SUCCESS,
@@ -28,6 +36,7 @@ class PostsViewModel @Inject constructor(
     private val getPostsUseCase: GetPostsUseCase,
     private val createPostUseCase: CreatePostUseCase,
     private val deletePostUseCase: DeletePostUseCase,
+    private val editPostUseCase: EditPostUseCase,
 ) : ViewModel(){
     private val _posts = MutableStateFlow<State<List<Post>>>(State.Loading())
     val posts = _posts.asStateFlow()
@@ -101,6 +110,42 @@ class PostsViewModel @Inject constructor(
                 _isDeleting.value = false
             }
         }
+    }
+
+    private val _editPostStatus = MutableStateFlow(EditPostStatus.IDLE)
+    val editPostStatus = _editPostStatus.asStateFlow()
+
+    fun editPost(id: String, body: Post) {
+        if (_editPostStatus.value == EditPostStatus.SAVING) return
+
+        _editPostStatus.value = EditPostStatus.SAVING
+
+        viewModelScope.launch {
+            try {
+                val updatedPost = editPostUseCase.editPost(id, body)
+
+                _posts.update { currentState ->
+                    if (currentState is State.Success) {
+                        val updatedPosts = currentState.data.map { post ->
+                            if (post.id == id) updatedPost else post
+                        }
+                        State.Success(updatedPosts)
+                    } else {
+                        currentState
+                    }
+                }
+
+                _editPostStatus.value = EditPostStatus.SUCCESS
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _editPostStatus.value = EditPostStatus.ERROR
+            }
+        }
+    }
+
+    fun resetEditPostStatus() {
+        _editPostStatus.value = EditPostStatus.IDLE
     }
 
     init {

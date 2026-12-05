@@ -64,7 +64,8 @@ fun CreatePostScreen(
         )
 
         Button(
-            onClick = { onCreatePost(title.trim(), body.trim()) },
+            onClick = {
+                onCreatePost(title.trim(), body.trim()) },
             enabled = !isSaving && title.isNotBlank() && body.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         ) {

@@ -39,4 +39,8 @@ class RetrofitPostRepository @Inject constructor(
             throw HttpException(response)
         }
     }
+
+    override suspend fun editPost(id: String, body: Post): Post {
+        return postApi.editPost(id, body)
+    }
 }

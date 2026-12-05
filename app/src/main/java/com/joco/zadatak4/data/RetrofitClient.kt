@@ -1,5 +1,6 @@
 package com.joco.zadatak4.data
 
+import com.joco.zadatak4.domain.PostRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -7,7 +8,6 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import com.joco.zadatak4.domain.PostRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
