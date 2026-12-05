@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.osnovi"
+    namespace = "com.joco.zadatak4"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.osnovi"
+        applicationId = "com.joco.zadatak4"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

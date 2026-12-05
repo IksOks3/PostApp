@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import com.joco.zadatak4.data.State
+import com.joco.zadatak4.presentation.ui.book.BookScreen
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -135,6 +136,13 @@ class MainActivity : ComponentActivity() {
                                 icon = { Text("☰") },
                                 label = { Text("Posts") }
                             )
+
+                            NavigationBarItem(
+                                selected = selectedTab == "Books",
+                                onClick = { selectedTab = "Books" },
+                                icon = { Text("▤") },
+                                label = { Text("Knjige") }
+                            )
                         }
                     }
                 }
@@ -176,6 +184,10 @@ class MainActivity : ComponentActivity() {
                                     Text("Otvori postove")
                                 }
                             }
+                        }
+
+                        selectedTab == "Books" -> {
+                            BookScreen()
                         }
 
                         else -> {
