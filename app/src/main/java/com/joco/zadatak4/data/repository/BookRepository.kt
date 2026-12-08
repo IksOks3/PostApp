@@ -28,4 +28,8 @@ class BookRepository @Inject constructor(
     suspend fun updateAvailability(bookId: Int, isAvailable: Boolean) {
         bookDao.updateAvailability(bookId, isAvailable)
     }
+
+    suspend fun deleteBook(bookId: Int) {
+        bookDao.deleteBook(bookId)
+    }
 }

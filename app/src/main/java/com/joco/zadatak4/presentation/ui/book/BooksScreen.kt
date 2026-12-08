@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -34,6 +35,7 @@ fun BookScreen(
     val books by viewModel.books.collectAsStateWithLifecycle()
     var availabilityError by rememberSaveable { mutableStateOf(false) }
     var showAddBook by rememberSaveable { mutableStateOf(false) }
+    var deleteError by rememberSaveable { mutableStateOf(false) }
 
     if (showAddBook) {
         AddBookScreen(onBack = { showAddBook = false })
@@ -72,6 +74,10 @@ fun BookScreen(
             Text("Promjena dostupnosti nije spremljena.")
         }
 
+        if (deleteError) {
+            Text("Knjiga nije obrisana. Pokušaj ponovo.")
+        }
+
         if (books.isEmpty()) {
             Text("Nema knjiga")
         } else {
@@ -100,6 +106,18 @@ fun BookScreen(
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = "Promijeni dostupnost knjige ${book.title}"
+                            )
+                        }
+                        IconButton(onClick = {
+                            deleteError = false
+                            viewModel.deleteBook(book.id) {
+                                deleteError = true
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Obriši knjigu ${book.title}",
+                                tint = MaterialTheme.colorScheme.error
                             )
                         }
                     }

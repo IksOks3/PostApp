@@ -23,4 +23,7 @@ interface BookDao {
 
     @Query("UPDATE books SET isAvailable = :isAvailable WHERE id = :bookId")
     suspend fun updateAvailability(bookId: Int, isAvailable: Boolean)
+
+    @Query("DELETE FROM books WHERE id = :bookId")
+    suspend fun deleteBook(bookId: Int)
 }

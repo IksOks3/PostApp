@@ -75,6 +75,15 @@ class BooksViewModel @Inject constructor(
             }
         }
     }
+    fun deleteBook(bookId: Int, onError: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                bookRepository.deleteBook(bookId)
+            } catch (_: SQLiteException) {
+                onError()
+            }
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val books = sortOrder
