@@ -20,4 +20,7 @@ interface BookDao {
 
     @Query("SELECT * FROM books ORDER BY title DESC")
     fun getBooksByTitleDesc(): Flow<List<Book>>
+
+    @Query("UPDATE books SET isAvailable = :isAvailable WHERE id = :bookId")
+    suspend fun updateAvailability(bookId: Int, isAvailable: Boolean)
 }

@@ -18,7 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -28,6 +32,7 @@ fun BookScreen(
     viewModel: BooksViewModel = hiltViewModel()
 ) {
     val books by viewModel.books.collectAsStateWithLifecycle()
+    var availabilityError by rememberSaveable { mutableStateOf(false) }
     var showAddBook by rememberSaveable { mutableStateOf(false) }
 
     if (showAddBook) {
@@ -63,14 +68,40 @@ fun BookScreen(
                 Text("Sortiraj po naslovu ↕")
             }
         }
+        if (availabilityError) {
+            Text("Promjena dostupnosti nije spremljena.")
+        }
+
         if (books.isEmpty()) {
             Text("Nema knjiga")
         } else {
             LazyColumn {
                 items(books, key = { book -> book.id }) { book ->
-                    Column {
-                        Text(book.title)
-                        Text(book.author)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(book.title)
+                            Text(book.author)
+                            Text(if (book.isAvailable) "Dostupna" else "Nije dostupna")
+                        }
+
+                        IconButton(onClick = {
+                            availabilityError = false
+                            viewModel.updateAvailability(
+                                bookId = book.id,
+                                isAvailable = !book.isAvailable,
+                                onError = { availabilityError = true }
+                            )
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Promijeni dostupnost knjige ${book.title}"
+                            )
+                        }
                     }
                 }
             }

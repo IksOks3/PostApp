@@ -24,4 +24,8 @@ class BookRepository @Inject constructor(
     fun getBooksByTitleDesc(): Flow<List<Book>> {
         return bookDao.getBooksByTitleDesc()
     }
+
+    suspend fun updateAvailability(bookId: Int, isAvailable: Boolean) {
+        bookDao.updateAvailability(bookId, isAvailable)
+    }
 }

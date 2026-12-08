@@ -62,6 +62,19 @@ class BooksViewModel @Inject constructor(
             onSaved()
         }
     }
+    fun updateAvailability(
+        bookId: Int,
+        isAvailable: Boolean,
+        onError: () -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                bookRepository.updateAvailability(bookId, isAvailable)
+            } catch (_: SQLiteException) {
+                onError()
+            }
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val books = sortOrder
