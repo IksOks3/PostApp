@@ -14,4 +14,10 @@ interface BookDao {
 
     @Query("SELECT * FROM books")
     fun getAllBooks() : Flow<List<Book>>
+
+    @Query("SELECT * FROM books ORDER BY title ASC")
+    fun getBooksByTitleAsc(): Flow<List<Book>>
+
+    @Query("SELECT * FROM books ORDER BY title DESC")
+    fun getBooksByTitleDesc(): Flow<List<Book>>
 }

@@ -16,4 +16,12 @@ class BookRepository @Inject constructor(
     fun getAllBooks() : Flow<List<Book>> {
         return bookDao.getAllBooks()
     }
+
+    fun getBooksByTitleAsc(): Flow<List<Book>> {
+        return bookDao.getBooksByTitleAsc()
+    }
+
+    fun getBooksByTitleDesc(): Flow<List<Book>> {
+        return bookDao.getBooksByTitleDesc()
+    }
 }
