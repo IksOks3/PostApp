@@ -38,6 +38,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import com.joco.zadatak4.presentation.ui.ConfirmDeleteIconButton
 
 @Composable
 fun BookScreen(
@@ -47,26 +48,9 @@ fun BookScreen(
     var selectedBookId by rememberSaveable { mutableStateOf<Int?>(null) }
     val selectedBook = books.firstOrNull { it.id == selectedBookId }
     var availabilityError by rememberSaveable { mutableStateOf(false) }
-    var showAddBook by rememberSaveable { mutableStateOf(false) }
     var deleteError by rememberSaveable { mutableStateOf(false) }
 
-    if (showAddBook) {
-        AddBookScreen(onBack = { showAddBook = false })
-        return
-    }
-
     Column {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Naša aplikacija", style = MaterialTheme.typography.titleLarge)
-
-            Button(onClick = { showAddBook = true }) {
-                Text("+")
-            }
-        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -172,17 +156,11 @@ fun BookScreen(
                                 Icon(Icons.Default.Edit, "Promijeni dostupnost knjige ${book.title}")
                             }
 
-                            IconButton(onClick = {
+                            ConfirmDeleteIconButton(itemLabel = "knjigu „${book.title}“") {
                                 deleteError = false
                                 viewModel.deleteBook(book.id) {
                                     deleteError = true
                                 }
-                            }) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = "Obriši knjigu ${book.title}",
-                                    tint = MaterialTheme.colorScheme.error
-                                )
                             }
                         }
                     }

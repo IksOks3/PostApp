@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,7 +60,7 @@ fun PostScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(state.data) { post ->
+                    items(state.data, key = { post -> post.id }) { post ->
                         Card(
                             onClick = { onPostClick(post.id) },
                             modifier = Modifier.fillMaxWidth()
@@ -84,15 +83,12 @@ fun PostScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                IconButton(
-                                    onClick = { viewModel.deletePost(post) },
-                                    enabled = !isDeleting
+                                ConfirmDeleteIconButton(
+                                    itemLabel = "objavu „${post.title}“",
+                                    enabled = !isDeleting,
+                                    tint = Color(0xFFFF0000)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Obriši objavu",
-                                        tint = Color(0xFFFF0000)
-                                    )
+                                    viewModel.deletePost(post)
                                 }
 
                                 IconButton(
