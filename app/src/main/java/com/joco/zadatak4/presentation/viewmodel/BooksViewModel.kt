@@ -3,23 +3,24 @@ package com.joco.zadatak4.presentation.viewmodel
 import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.joco.zadatak4.data.repository.BookRepository
 import com.joco.zadatak4.data.room.model.Book
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
+import com.joco.zadatak4.domain.repository.BookRepository
 import com.joco.zadatak4.presentation.mapper.toUiModel
-import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class BooksViewModel @Inject constructor(
     private val bookRepository: BookRepository
-): ViewModel() {
+) : ViewModel() {
+
     private enum class SortOrder {
         DEFAULT, ASC, DESC
     }
@@ -62,6 +63,7 @@ class BooksViewModel @Inject constructor(
             onSaved()
         }
     }
+
     fun updateAvailability(
         bookId: Int,
         isAvailable: Boolean,
@@ -75,6 +77,7 @@ class BooksViewModel @Inject constructor(
             }
         }
     }
+
     fun deleteBook(bookId: Int, onError: () -> Unit) {
         viewModelScope.launch {
             try {
