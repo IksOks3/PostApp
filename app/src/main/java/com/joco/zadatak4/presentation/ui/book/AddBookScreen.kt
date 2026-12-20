@@ -2,6 +2,7 @@ package com.joco.zadatak4.presentation.ui.book
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +13,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,27 +30,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joco.zadatak4.presentation.viewmodel.BooksViewModel
+import com.joco.zadatak4.presentation.viewmodel.CategoriesViewModel
 
 @Composable
 fun AddBookScreen(
     onBack: () -> Unit,
-    viewModel: BooksViewModel = hiltViewModel()
+    viewModel: BooksViewModel = hiltViewModel(),
+    categoriesViewModel: CategoriesViewModel = hiltViewModel()
 ) {
+    val categories by categoriesViewModel.categories.collectAsStateWithLifecycle()
     var title by rememberSaveable { mutableStateOf("") }
     var author by rememberSaveable { mutableStateOf("") }
-    var genre by rememberSaveable { mutableStateOf("") }
+    var selectedCategoryId by rememberSaveable { mutableStateOf<Int?>(null) }
     var year by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
 
+    var genreMenuExpanded by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf(false) }
 
+    val selectedCategory = categories.firstOrNull { it.id == selectedCategoryId }
     val parsedYear = year.trim().toIntOrNull()
     val canSave = !isSaving &&
             title.isNotBlank() &&
             author.isNotBlank() &&
-            genre.isNotBlank() &&
+            selectedCategory != null &&
             parsedYear != null
 
     BackHandler {
@@ -95,14 +105,38 @@ fun AddBookScreen(
             enabled = !isSaving
         )
 
-        OutlinedTextField(
-            value = genre,
-            onValueChange = { genre = it },
-            label = { Text("Žanr") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            enabled = !isSaving
-        )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { genreMenuExpanded = true },
+                enabled = !isSaving && categories.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                val genreLabel = selectedCategory?.let { "Žanr: ${it.name}" }
+                Text(genreLabel ?: "Izaberi žanr")
+            }
+
+            DropdownMenu(
+                expanded = genreMenuExpanded && categories.isNotEmpty(),
+                onDismissRequest = { genreMenuExpanded = false }
+            ) {
+                categories.forEach { category ->
+                    DropdownMenuItem(
+                        text = { Text(category.name) },
+                        onClick = {
+                            selectedCategoryId = category.id
+                            genreMenuExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        if (categories.isEmpty()) {
+            Text(
+                text = "Prvo dodaj kategoriju.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
 
         OutlinedTextField(
             value = year,
@@ -134,13 +168,14 @@ fun AddBookScreen(
         Button(
             onClick = {
                 val validYear = parsedYear ?: return@Button
+                val genre = selectedCategory?.name ?: return@Button
                 isSaving = true
                 saveError = false
 
                 viewModel.addBook(
                     title = title.trim(),
                     author = author.trim(),
-                    genre = genre.trim(),
+                    genre = genre,
                     year = validYear,
                     description = description.trim(),
                     onSaved = onBack,
