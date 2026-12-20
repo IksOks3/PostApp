@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import com.joco.zadatak4.presentation.ui.ConfirmDeleteIconButton
 
@@ -45,6 +46,7 @@ fun BookScreen(
     viewModel: BooksViewModel = hiltViewModel()
 ) {
     val books by viewModel.books.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     var selectedBookId by rememberSaveable { mutableStateOf<Int?>(null) }
     val selectedBook = books.firstOrNull { it.id == selectedBookId }
     var availabilityError by rememberSaveable { mutableStateOf(false) }
@@ -67,6 +69,15 @@ fun BookScreen(
                 Text("Sortiraj po naslovu ↕")
             }
         }
+
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = viewModel::onSearchQueryChange,
+            label = { Text("Pretraži po naslovu ili autoru") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
         if (availabilityError) {
             Text("Promjena dostupnosti nije spremljena.")
         }

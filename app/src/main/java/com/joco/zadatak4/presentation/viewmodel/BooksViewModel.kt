@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 
 @HiltViewModel
 class BooksViewModel @Inject constructor(
@@ -26,6 +28,12 @@ class BooksViewModel @Inject constructor(
     }
 
     private val sortOrder = MutableStateFlow(SortOrder.DEFAULT)
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery = _searchQuery.asStateFlow()
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+    }
 
     fun toggleSortOrder() {
         sortOrder.value = when (sortOrder.value) {
@@ -89,12 +97,24 @@ class BooksViewModel @Inject constructor(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val books = sortOrder
-        .flatMapLatest { order ->
-            when (order) {
-                SortOrder.DEFAULT -> bookRepository.getAllBooks()
-                SortOrder.ASC -> bookRepository.getBooksByTitleAsc()
-                SortOrder.DESC -> bookRepository.getBooksByTitleDesc()
+    val books = combine(searchQuery, sortOrder) { query, order ->
+        query.trim() to order
+    }
+        .flatMapLatest { (query, order) ->
+            if (query.isEmpty()) {
+                when (order) {
+                    SortOrder.DEFAULT -> bookRepository.getAllBooks()
+                    SortOrder.ASC -> bookRepository.getBooksByTitleAsc()
+                    SortOrder.DESC -> bookRepository.getBooksByTitleDesc()
+                }
+            } else {
+                val ascending = when (order) {
+                    SortOrder.DEFAULT -> null
+                    SortOrder.ASC -> true
+                    SortOrder.DESC -> false
+                }
+
+                bookRepository.searchBooks(query, ascending)
             }
         }
         .map { booksFromDatabase ->

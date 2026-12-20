@@ -12,4 +12,6 @@ interface BookRepository {
 
     suspend fun updateAvailability(bookId: Int, isAvailable: Boolean)
     suspend fun deleteBook(bookId: Int)
+
+    fun searchBooks(query: String, ascending: Boolean?): Flow<List<Book>>
 }

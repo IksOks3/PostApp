@@ -33,4 +33,11 @@ class BookRepositoryImpl @Inject constructor(
     override suspend fun deleteBook(bookId: Int) {
         bookDao.deleteBook(bookId)
     }
+
+    override fun searchBooks(
+        query: String,
+        ascending: Boolean?
+    ): Flow<List<Book>> {
+        return bookDao.searchBooks(query, ascending)
+    }
 }

@@ -26,4 +26,17 @@ interface BookDao {
 
     @Query("DELETE FROM books WHERE id = :bookId")
     suspend fun deleteBook(bookId: Int)
+
+    @Query(
+        """
+    SELECT * FROM books
+    WHERE title LIKE '%' || :query || '%'
+       OR author LIKE '%' || :query || '%'
+    ORDER BY
+        CASE WHEN :ascending = 1 THEN title END ASC,
+        CASE WHEN :ascending = 0 THEN title END DESC,
+        id ASC
+    """
+    )
+    fun searchBooks(query: String, ascending: Boolean?): Flow<List<Book>>
 }
