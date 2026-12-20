@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Zadatak4"
+rootProject.name = "ShelfAndFeed"
 include(":app")
  

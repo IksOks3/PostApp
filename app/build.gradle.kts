@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.joco.zadatak4"
+    namespace = "com.joco.shelfandfeed"
     compileSdk {
         version = release(37)
     }
