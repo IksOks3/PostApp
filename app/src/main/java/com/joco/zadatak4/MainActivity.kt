@@ -21,6 +21,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +39,8 @@ import com.joco.zadatak4.presentation.ui.PostScreen
 import com.joco.zadatak4.presentation.ui.SplashScreen
 import com.joco.zadatak4.presentation.ui.book.AddBookScreen
 import com.joco.zadatak4.presentation.ui.book.BookScreen
+import com.joco.zadatak4.presentation.ui.category.AddCategoryScreen
+import com.joco.zadatak4.presentation.ui.category.CategoriesScreen
 import com.joco.zadatak4.presentation.viewmodel.CreatePostStatus
 import com.joco.zadatak4.presentation.viewmodel.PostDetailsViewModel
 import com.joco.zadatak4.presentation.viewmodel.PostsViewModel
@@ -82,6 +85,7 @@ class MainActivity : ComponentActivity() {
             var showCreatePost by rememberSaveable { mutableStateOf(false) }
             var selectedTab by rememberSaveable { mutableStateOf("Posts") }
             var showAddBook by rememberSaveable { mutableStateOf(false) }
+            var showAddCategory by rememberSaveable { mutableStateOf(false) }
 
             val createPostStatus =
                 postsViewModel.createPostStatus.collectAsState().value
@@ -90,6 +94,7 @@ class MainActivity : ComponentActivity() {
                 selectedTab == "Posts" && !showCreatePost && selectedPostId.isEmpty()
 
             val showBooksTopBar = selectedTab == "Books" && !showAddBook
+            val showCategoriesTopBar = selectedTab == "Categories"
 
             LaunchedEffect(createPostStatus) {
                 if (createPostStatus == CreatePostStatus.SUCCESS) {
@@ -108,9 +113,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            BackHandler(enabled = showCategoriesTopBar && showAddCategory) {
+                showAddCategory = false
+            }
+
             Scaffold(
                 topBar = {
-                    if (showPostsTopBar || showBooksTopBar) {
+                    if (showPostsTopBar || showBooksTopBar || showCategoriesTopBar) {
                         val canAdd = if (showPostsTopBar) {
                             postsViewModel.posts.collectAsState().value is State.Success
                         } else {
@@ -126,37 +135,54 @@ class MainActivity : ComponentActivity() {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (showBooksTopBar) "Knjige" else "Posts",
+                                text = when {
+                                    showCategoriesTopBar -> "Kategorije"
+                                    showBooksTopBar -> "Knjige"
+                                    else -> "Posts"
+                                },
                                 style = MaterialTheme.typography.titleLarge,
                                 color = Color(0xFF123B63),
                                 modifier = Modifier.weight(1f)
                             )
 
-                            FilledIconButton(
-                                onClick = {
-                                    if (showBooksTopBar) {
-                                        showAddBook = true
-                                    } else {
-                                        postsViewModel.resetCreatePostStatus()
-                                        showCreatePost = true
+                            if (showCategoriesTopBar) {
+                                if (showAddCategory) {
+                                    TextButton(onClick = { showAddCategory = false }) {
+                                        Text("Nazad")
                                     }
-                                },
-                                enabled = canAdd,
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = Color(0xFFB7DDF5),
-                                    contentColor = Color(0xFF123B63)
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = if (showBooksTopBar) "Dodaj knjigu" else "Dodaj novi post"
-                                )
+                                }
+                            } else {
+                                FilledIconButton(
+                                    onClick = {
+                                        if (showBooksTopBar) {
+                                            showAddBook = true
+                                        } else {
+                                            postsViewModel.resetCreatePostStatus()
+                                            showCreatePost = true
+                                        }
+                                    },
+                                    enabled = canAdd,
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = Color(0xFFB7DDF5),
+                                        contentColor = Color(0xFF123B63)
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = if (showBooksTopBar) "Dodaj knjigu" else "Dodaj novi post"
+                                    )
+                                }
                             }
                         }
                     }
                 },
                 bottomBar = {
-                    if (!showCreatePost && selectedPostId.isEmpty() && !showAddBook) {
+                    if (
+                        !showCreatePost &&
+                        selectedPostId.isEmpty() &&
+                        !showAddBook &&
+                        !showAddCategory
+                    ) {
                         NavigationBar {
                             NavigationBarItem(
                                 selected = selectedTab == "Home",
@@ -177,6 +203,13 @@ class MainActivity : ComponentActivity() {
                                 onClick = { selectedTab = "Books" },
                                 icon = { Text("▤") },
                                 label = { Text("Knjige") }
+                            )
+
+                            NavigationBarItem(
+                                selected = selectedTab == "Categories",
+                                onClick = { selectedTab = "Categories" },
+                                icon = { Text("▦") },
+                                label = { Text("Kategorije") }
                             )
                         }
                     }
@@ -227,6 +260,18 @@ class MainActivity : ComponentActivity() {
 
                         selectedTab == "Books" -> {
                             BookScreen()
+                        }
+
+                        selectedTab == "Categories" -> {
+                            if (showAddCategory) {
+                                AddCategoryScreen(
+                                    onCategorySaved = { showAddCategory = false }
+                                )
+                            } else {
+                                CategoriesScreen(
+                                    onAddCategoryClick = { showAddCategory = true }
+                                )
+                            }
                         }
 
                         else -> {
