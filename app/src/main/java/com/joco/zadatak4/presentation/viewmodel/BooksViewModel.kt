@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.joco.zadatak4.data.room.model.Book
 import com.joco.zadatak4.domain.repository.BookRepository
+import com.joco.zadatak4.domain.usecase.AddBookUseCase
 import com.joco.zadatak4.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,7 +21,8 @@ import kotlinx.coroutines.flow.combine
 
 @HiltViewModel
 class BooksViewModel @Inject constructor(
-    private val bookRepository: BookRepository
+    private val bookRepository: BookRepository,
+    private val addBookUseCase: AddBookUseCase
 ) : ViewModel() {
 
     private enum class SortOrder {
@@ -62,7 +64,7 @@ class BooksViewModel @Inject constructor(
             )
 
             try {
-                bookRepository.insertBook(book)
+                addBookUseCase(book)
             } catch (_: SQLiteException) {
                 onError()
                 return@launch

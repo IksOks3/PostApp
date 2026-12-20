@@ -9,7 +9,7 @@ import com.joco.zadatak4.data.room.model.Category
 
 @Database(
     entities = [Book::class, Category::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

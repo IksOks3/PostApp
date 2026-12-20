@@ -30,6 +30,15 @@ object DatabaseModule {
         }
     }
 
+    private val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE books ADD COLUMN isBookNew INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL("UPDATE books SET isBookNew = 1 WHERE year > 2000")
+        }
+    }
+
     @Provides
     @Singleton
     fun provideDatabase(
@@ -40,7 +49,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "book_manager_database"
         )
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
     }
 

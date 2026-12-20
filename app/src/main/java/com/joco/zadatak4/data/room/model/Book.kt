@@ -2,6 +2,7 @@ package com.joco.zadatak4.data.room.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
 
 @Entity(tableName = "books")
 data class Book(
@@ -12,5 +13,7 @@ data class Book(
     val genre : String,
     val year : Int,
     val description : String,
-    val isAvailable : Boolean = true
+    val isAvailable : Boolean = true,
+    @ColumnInfo(defaultValue = "0")
+    val isBookNew: Boolean = false
 )
