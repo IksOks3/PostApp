@@ -47,6 +47,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import android.util.Log
+import com.joco.zadatak4.data.preferences.AppPreferences
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -54,8 +57,17 @@ class MainActivity : ComponentActivity() {
     private val postsViewModel: PostsViewModel by viewModels()
     private val postDetailsViewModel: PostDetailsViewModel by viewModels()
 
+    @Inject
+    lateinit var appPreferences: AppPreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val firstLaunch = appPreferences.isFirstLaunch()
+        Log.d("AppLaunch", "Prvo pokretanje: $firstLaunch")
+
+        if (firstLaunch) {
+            appPreferences.markFirstLaunchCompleted()
+        }
         enableEdgeToEdge()
 
         setContent {
